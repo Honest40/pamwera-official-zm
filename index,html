@@ -2,287 +2,414 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<title>Pamwera - Social Platform</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pamwera ZM</title>
 <style>
-/* ===== COLORS & LAYOUT ===== */
-body {margin:0;font-family:Arial;background:#fff;}
-.header {background:#c40000;color:#fff;padding:14px;text-align:center;font-weight:bold;font-size:22px;}
-.nav {display:flex;background:#fff;border-bottom:2px solid #c40000;}
-.nav button {flex:1;padding:12px;border:none;background:#fff;font-weight:bold;color:#c40000;}
-.nav button:hover{background:#ffeaea;}
-#appBox{display:none;height:calc(100vh - 98px);}
-.page{height:100%;display:none;}
-#chatPage{display:flex;}
-.sidebar{width:260px;border-right:2px solid #c40000;padding:10px;box-sizing:border-box;}
-.chat{flex:1;display:flex;flex-direction:column;}
-#messages{flex:1;overflow:auto;padding:10px;}
-.msg{background:#f8f8f8;padding:10px;margin-bottom:8px;border-left:4px solid #c40000;border-radius:8px;}
-input,button{width:100%;padding:10px;margin:4px 0;box-sizing:border-box;}
-button{background:#c40000;color:#fff;border:none;border-radius:6px;}
-.room{padding:8px;border:1px solid #ddd;margin-bottom:5px;border-radius:6px;cursor:pointer;}
-#emojiPanel span{font-size:22px;cursor:pointer;margin:5px;}
-#replyBox{display:none;padding:8px;background:#ffeaea;border-left:4px solid #c40000;margin:4px 0;}
-audio{width:100%;margin-top:5px;}
-@media(max-width:768px){
-  #chatPage{flex-direction:column;}
-  .sidebar{width:100%;border-right:none;border-bottom:2px solid #c40000;}
+:root{
+  --fb:#1877f2;
+  --bg:#f0f2f5;
 }
+body{margin:0;font-family:Segoe UI,Arial;background:var(--bg)}
+*{box-sizing:border-box}
+
+/* AUTH */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center}
+.auth-box{background:#fff;width:380px;padding:20px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.auth-box h1{text-align:center;color:var(--fb)}
+.auth-box input,select,button{width:100%;padding:10px;margin:5px 0}
+button{background:var(--fb);color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer}
+.green{background:#42b72a}
+.switch{text-align:center;color:var(--fb);cursor:pointer}
+
+/* APP */
+#app{display:none}
+.topbar{background:var(--fb);color:#fff;padding:12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
+.topbar h2{margin:0;font-size:20px;}
+.nav-tabs{display:flex;gap:10px}
+.nav-tabs button{background:#1877f2;border:none;color:#fff;padding:8px 12px;border-radius:6px;cursor:pointer;font-weight:bold;}
+.nav-tabs button:hover{background:#0f5acb;}
+.bell{position:relative;cursor:pointer;font-size:20px;}
+.bell span{position:absolute;top:-6px;right:-6px;background:red;color:#fff;border-radius:50%;padding:2px 5px;font-size:12px;}
+.layout{display:flex;flex-wrap:wrap;}
+.sidebar{width:250px;background:#fff;padding:10px;overflow:auto;min-height:calc(100vh - 48px);}
+.content{flex:1;padding:10px;overflow:auto;min-height:calc(100vh - 48px);}
+.card{background:#fff;padding:10px;border-radius:8px;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,.1);}
+.user{padding:6px;border-bottom:1px solid #eee;cursor:pointer}
+.user:hover{background:#f5f6f7}
+.msg{padding:6px;margin:4px 0;border-radius:6px;background:#eee}
+.me{background:#dbe9ff}
+.post img{max-width:100%;border-radius:6px;margin-top:5px;}
+.reactions span{cursor:pointer;margin-right:5px;font-size:18px;}
+.comment-box{margin-left:20px;margin-top:5px;}
+.comment-box span{cursor:pointer;margin-right:5px;font-size:16px;}
+input,textarea{width:100%;padding:8px;margin:5px 0;border-radius:6px;border:1px solid #ccc;}
+textarea{resize:none;}
 </style>
 </head>
 <body>
 
-<div class="header">Pamwera ZM</div>
-
-<div id="authBox">
- <h2 style="text-align:center">Login / Register</h2>
- <input id="email" placeholder="Email">
- <input id="password" type="password">
- <button id="loginBtn">Login</button>
- <button id="registerBtn">Register</button>
-</div>
-
-<div id="appBox">
- <div class="nav">
-  <button id="chatNav">💬 Chat</button>
-  <button id="settingsNav">⚙️ Settings</button>
- </div>
-
- <div id="chatPage" class="page">
-  <div class="sidebar">
-   <h3>Rooms</h3>
-   <div id="rooms"></div>
-   <input id="roomName" placeholder="New room">
-   <button id="createRoomBtn">Create Room</button>
-   <h3>Inbox</h3>
-   <div id="inboxUsers"></div>
-   <button id="logoutBtn">Logout</button>
+<!-- AUTH -->
+<div id="auth" class="auth-wrap">
+  <div class="auth-box" id="loginBox">
+    <h1>Pamwera</h1>
+    <input id="lEmail" placeholder="Email">
+    <input id="lPass" type="password" placeholder="Password">
+    <button id="loginBtn">Log In</button>
+    <div class="switch" onclick="showSignup()">Create new account</div>
   </div>
-  <div class="chat">
-   <h3 id="chatTitle">Chat</h3>
-   <div id="messages"></div>
-   <input type="file" id="file">
-   <input id="msg" placeholder="Type message">
-   <button id="sendBtn">Send</button>
+
+  <div class="auth-box" id="signupBox" style="display:none">
+    <h1>Sign Up</h1>
+    <input id="name" placeholder="Full Name">
+    <input id="username" placeholder="Username">
+    <input id="email" placeholder="Email">
+    <input id="pass" type="password" placeholder="Password">
+    <input type="file" id="profilePic">
+    <select id="gender">
+      <option value="">Gender</option><option>Male</option><option>Female</option><option>Other</option>
+    </select>
+    <input id="dob" type="date">
+    <input id="location" placeholder="Location">
+    <input id="bio" placeholder="Short Bio">
+    <button id="signupBtn" class="green">Sign Up</button>
+    <div class="switch" onclick="showLogin()">Already have account</div>
   </div>
- </div>
-
- <div id="settingsPage" class="page">
-  <input id="pname" placeholder="Display Name">
-  <input id="plocation" placeholder="Location">
-  <input id="pstatus" placeholder="Status">
-  <button id="saveProfileBtn">Save Profile</button>
- </div>
 </div>
 
-<div id="emojiPanel">
- <span onclick="addEmoji('😀')">😀</span>
- <span onclick="addEmoji('😂')">😂</span>
- <span onclick="addEmoji('😍')">😍</span>
- <span onclick="addEmoji('👍')">👍</span>
- <span onclick="addEmoji('🙏')">🙏</span>
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <h2>Pamwera</h2>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="bell">🔔<span id="notifCount">0</span></div>
+      <div class="nav-tabs">
+        <button onclick="showPage('home')">Home</button>
+        <button onclick="showPage('profile')">Profile</button>
+        <button onclick="showPage('friends')">Friends</button>
+        <button onclick="showPage('inbox')">Inbox</button>
+        <button onclick="showPage('settings')">Settings</button>
+      </div>
+    </div>
+  </div>
+  <div class="layout">
+    <div class="sidebar" id="sidebar">
+      <!-- Friends / People list will appear here -->
+    </div>
+    <div class="content">
+      <!-- Pages -->
+      <div id="home" class="page">
+        <div class="card">
+          <h3>Create Post</h3>
+          <textarea id="postText" placeholder="What's on your mind?"></textarea>
+          <input type="file" id="postImage">
+          <button onclick="createPost()">Post</button>
+        </div>
+        <div id="feed"></div>
+      </div>
+
+      <div id="profile" class="page" style="display:none">
+        <div class="card">
+          <h3>Profile</h3>
+          <img id="profileImg" src="" width="100" height="100" style="border-radius:50%;"><br>
+          <input type="file" id="changeProfilePic">
+          <input id="pName" placeholder="Full Name">
+          <input id="pUsername" placeholder="Username">
+          <input id="pBio" placeholder="Bio">
+          <input id="pLocation" placeholder="Location">
+          <button onclick="saveProfile()">Save Profile</button>
+        </div>
+      </div>
+
+      <div id="friends" class="page" style="display:none">
+        <div class="card">
+          <h3>Friend Requests</h3>
+          <div id="requests"></div>
+        </div>
+        <div class="card">
+          <h3>Friends</h3>
+          <div id="friendsList"></div>
+        </div>
+        <div class="card">
+          <h3>People You May Know</h3>
+          <div id="people"></div>
+        </div>
+      </div>
+
+      <div id="inbox" class="page" style="display:none">
+        <div class="card">
+          <h3>Inbox</h3>
+          <div id="chatList"></div>
+          <div id="chatWindow" style="display:none;">
+            <h4 id="chatWithName"></h4>
+            <div id="chatMessages" style="height:300px;overflow:auto;"></div>
+            <textarea id="chatMsg" placeholder="Type message"></textarea>
+            <button onclick="sendChat()">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="settings" class="page" style="display:none">
+        <div class="card">
+          <h3>Settings</h3>
+          <input type="password" id="newPass" placeholder="New Password">
+          <button onclick="changePassword()">Change Password</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
 </div>
 
-<div id="replyBox">
- Replying: <span id="replyText"></span>
- <button id="cancelReplyBtn">✖</button>
-</div>
-
-<button id="recordBtn">🎤 Hold to Record</button>
-
+<!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 
 <script>
-// ===== FIREBASE CONFIG =====
-const firebaseConfig = {
-  apiKey: "AIzaSyBV3Gq6_Xe_i6C1uX8LKKjk-sNy2K13bII",
-  authDomain: "hb-live-chart.firebaseapp.com",
-  databaseURL: "https://hb-live-chart-default-rtdb.firebaseio.com",
-  projectId: "hb-live-chart",
-  storageBucket: "hb-live-chart.firebasestorage.app",
-  messagingSenderId: "523823843592",
-  appId: "1:523823843592:web:2c162475c40c2be9ed04bd"
-};
-
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.database();
-const storage = firebase.storage();
-
-/* ===== ELEMENTS ===== */
-const authBox = document.getElementById("authBox");
-const appBox = document.getElementById("appBox");
-const email = document.getElementById("email");
-const password = document.getElementById("password");
-const msg = document.getElementById("msg");
-const file = document.getElementById("file");
-const messages = document.getElementById("messages");
-const chatTitle = document.getElementById("chatTitle");
-const rooms = document.getElementById("rooms");
-const roomName = document.getElementById("roomName");
-const inboxUsers = document.getElementById("inboxUsers");
-const pname = document.getElementById("pname");
-const plocation = document.getElementById("plocation");
-const pstatus = document.getElementById("pstatus");
-const emojiPanel = document.getElementById("emojiPanel");
-const replyBox = document.getElementById("replyBox");
-const replyText = document.getElementById("replyText");
-const recordBtn = document.getElementById("recordBtn");
-
-/* ===== STATE ===== */
-let currentUser=null, currentRoom="public", replyTo=null, messageListener=null;
-
-/* ===== AUTH ===== */
-document.getElementById("loginBtn").onclick = ()=> auth.signInWithEmailAndPassword(email.value,password.value).catch(e=>alert(e.message));
-document.getElementById("registerBtn").onclick = ()=> auth.createUserWithEmailAndPassword(email.value,password.value).catch(e=>alert(e.message));
-document.getElementById("logoutBtn").onclick = ()=> auth.signOut();
-
-/* ===== NAV ===== */
-document.getElementById("chatNav").onclick = ()=>{ chatPage.style.display='flex'; settingsPage.style.display='none'; };
-document.getElementById("settingsNav").onclick = ()=>{ chatPage.style.display='none'; settingsPage.style.display='block'; };
-
-/* ===== AUTH STATE ===== */
-auth.onAuthStateChanged(user=>{
- if(!user){ authBox.style.display="block"; appBox.style.display="none"; return; }
- currentUser=user;
- authBox.style.display="none"; appBox.style.display="block";
- loadProfile(); loadRooms(); loadInboxUsers(); switchRoom("public");
+// ===== INIT FIREBASE =====
+firebase.initializeApp({
+  apiKey:"AIzaSyC92g51j4qHlLgvf1GBHJfR58BlJ5rg7JQ",
+  authDomain:"pa-mwera-social.firebaseapp.com",
+  databaseURL:"https://pa-mwera-social-default-rtdb.firebaseio.com",
+  projectId:"pa-mwera-social",
+  storageBucket:"pa-mwera-social.appspot.com",
+  messagingSenderId:"255473977095",
+  appId:"1:255473977095:web:ef6afedb928070f60027a2"
 });
 
-/* ===== PROFILE ===== */
+const auth=firebase.auth();
+const db=firebase.database();
+const storage=firebase.storage();
+
+// ===== ELEMENTS =====
+const authDiv=document.getElementById("auth");
+const appDiv=document.getElementById("app");
+const loginBox=document.getElementById("loginBox");
+const signupBox=document.getElementById("signupBox");
+const lEmail=document.getElementById("lEmail");
+const lPass=document.getElementById("lPass");
+const loginBtn=document.getElementById("loginBtn");
+const nameInput=document.getElementById("name");
+const username=document.getElementById("username");
+const email=document.getElementById("email");
+const pass=document.getElementById("pass");
+const profilePic=document.getElementById("profilePic");
+const gender=document.getElementById("gender");
+const dob=document.getElementById("dob");
+const locationInput=document.getElementById("location");
+const bio=document.getElementById("bio");
+const signupBtn=document.getElementById("signupBtn");
+
+// NAV
+function showSignup(){loginBox.style.display="none";signupBox.style.display="block";}
+function showLogin(){signupBox.style.display="none";loginBox.style.display="block";}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.style.display='none');document.getElementById(id).style.display='block';}
+
+// ===== AUTH =====
+loginBtn.onclick=()=>auth.signInWithEmailAndPassword(lEmail.value,lPass.value).catch(e=>alert(e.message));
+signupBtn.onclick=async ()=>{
+  if(!nameInput.value||!username.value||!email.value||!pass.value){alert("Fill all required fields");return;}
+  try{
+    const res=await auth.createUserWithEmailAndPassword(email.value,pass.value);
+    let profileUrl="";
+    if(profilePic.files[0]){
+      const ref=storage.ref("profilePics/"+Date.now()+"_"+profilePic.files[0].name);
+      await ref.put(profilePic.files[0]);
+      profileUrl=await ref.getDownloadURL();
+    }
+    db.ref("users/"+res.user.uid).set({
+      name:nameInput.value,
+      username:username.value,
+      email:email.value,
+      gender:gender.value,
+      dob:dob.value,
+      location:locationInput.value,
+      bio:bio.value,
+      profile:profileUrl
+    });
+  }catch(e){alert(e.message);}
+};
+
+let me=null;
+auth.onAuthStateChanged(u=>{
+  if(!u){authDiv.style.display="flex";appDiv.style.display="none";return;}
+  me=u;authDiv.style.display="none";appDiv.style.display="block";
+  loadProfile(); loadFriends(); loadPeople(); loadFeed(); loadNotifications(); loadInbox();
+});
+
+// ===== PROFILE =====
+const pName=document.getElementById("pName");
+const pUsername=document.getElementById("pUsername");
+const pBio=document.getElementById("pBio");
+const pLocation=document.getElementById("pLocation");
+const profileImg=document.getElementById("profileImg");
 function loadProfile(){
- db.ref("profiles/"+currentUser.uid).get().then(s=>{
-   if(!s.exists()) return;
-   pname.value=s.val().name||"";
-   plocation.value=s.val().location||"";
-   pstatus.value=s.val().status||"";
- });
+  db.ref("users/"+me.uid).on("value",s=>{
+    const data=s.val();
+    pName.value=data.name;
+    pUsername.value=data.username;
+    pBio.value=data.bio;
+    pLocation.value=data.location;
+    profileImg.src=data.profile||"";
+  });
 }
-document.getElementById("saveProfileBtn").onclick = ()=>{
- db.ref("profiles/"+currentUser.uid).set({name:pname.value,location:plocation.value,status:pstatus.value});
- alert("Profile saved");
-}
-
-/* ===== ROOMS ===== */
-function loadRooms(){
- db.ref("rooms").on("value",snap=>{
-   rooms.innerHTML="";
-   snap.forEach(r=>{
-     const div=document.createElement("div");
-     div.className="room";
-     div.textContent=r.val().name;
-     div.onclick=()=>switchRoom(r.key);
-     rooms.appendChild(div);
-   });
- });
-}
-document.getElementById("createRoomBtn").onclick = ()=>{
- const id = db.ref("rooms").push().key;
- db.ref("rooms/"+id).set({name:roomName.value,admin:currentUser.uid});
- roomName.value="";
+async function saveProfile(){
+  let url=profileImg.src;
+  const pic=document.getElementById("changeProfilePic");
+  if(pic.files[0]){
+    const ref=storage.ref("profilePics/"+Date.now()+"_"+pic.files[0].name);
+    await ref.put(pic.files[0]);
+    url=await ref.getDownloadURL();
+  }
+  db.ref("users/"+me.uid).update({
+    name:pName.value,username:pUsername.value,bio:pBio.value,location:pLocation.value,profile:url
+  });
+  alert("Profile updated!");
 }
 
-/* ===== CHAT ===== */
-function switchRoom(id){
- currentRoom=id;
- chatTitle.innerText=id;
- messages.innerHTML="";
- if(messageListener) messageListener.off();
- messageListener = db.ref("chats/"+id).on("child_added",snap=>{
-   const m=snap.val();
-   const div=document.createElement("div");
-   div.className="msg";
-   div.innerHTML=`<strong>${m.name||m.email}</strong><br>${m.reply?`<em>Reply: ${m.reply}</em><br>`:""}${m.text||""}${m.file?`<br><a href="${m.file}" target="_blank">📎 File</a>`:""}${m.audio?`<audio controls src="${m.audio}"></audio>`:""}`;
-   messages.appendChild(div);
-   messages.scrollTop=messages.scrollHeight;
- });
+// ===== FRIENDS =====
+const requestsDiv=document.getElementById("requests");
+const friendsList=document.getElementById("friendsList");
+const peopleDiv=document.getElementById("people");
+function loadFriends(){
+  db.ref("friends/"+me.uid).on("value",s=>{
+    friendsList.innerHTML="";
+    s.forEach(f=>{
+      db.ref("users/"+f.key).get().then(u=>{
+        const d=document.createElement("div");
+        d.className="user";
+        d.innerText=u.val().name;
+        friendsList.appendChild(d);
+      });
+    });
+  });
+}
+function loadPeople(){
+  db.ref("users").on("value",s=>{
+    peopleDiv.innerHTML="";requestsDiv.innerHTML="";
+    s.forEach(u=>{
+      if(u.key===me.uid) return;
+      const d=document.createElement("div");
+      d.className="user";
+      d.innerHTML=u.val().name+"<br><button onclick='sendRequest(\""+u.key+"\")'>Add Friend</button>";
+      peopleDiv.appendChild(d);
+      // Friend requests
+      db.ref("requests/"+me.uid+"/"+u.key).on("value",snap=>{
+        if(snap.exists()){
+          const r=document.createElement("div");
+          r.className="user";
+          r.innerHTML=u.val().name+"<br><button onclick='acceptRequest(\""+u.key+"\")'>Accept</button>";
+          requestsDiv.appendChild(r);
+        }
+      });
+    });
+  });
+}
+function sendRequest(uid){db.ref("requests/"+uid+"/"+me.uid).set(true);}
+function acceptRequest(uid){
+  db.ref("friends/"+me.uid+"/"+uid).set(true);
+  db.ref("friends/"+uid+"/"+me.uid).set(true);
+  db.ref("requests/"+me.uid+"/"+uid).remove();
 }
 
-/* ===== SEND MESSAGE ===== */
-document.getElementById("sendBtn").onclick = async ()=>{
- if(!msg.value && !file.files[0]) return;
- let fileURL="";
- if(file.files[0]){
-   const f=file.files[0];
-   const storageRef = storage.ref("files/"+Date.now()+"_"+f.name);
-   await storageRef.put(f);
-   fileURL = await storageRef.getDownloadURL();
- }
- const profile = await db.ref("profiles/"+currentUser.uid).get();
- const name = profile.exists()?profile.val().name:currentUser.email;
- db.ref("chats/"+currentRoom).push({text:msg.value,reply:replyTo,file:fileURL,email:currentUser.email,name:name,from:currentUser.uid,time:Date.now()});
- msg.value=""; file.value=""; replyTo=null; replyBox.style.display="none";
+// ===== FEED =====
+const feedDiv=document.getElementById("feed");
+async function createPost(){
+  const text=document.getElementById("postText").value;
+  let imgUrl="";
+  const file=document.getElementById("postImage").files[0];
+  if(file){
+    const ref=storage.ref("posts/"+Date.now()+"_"+file.name);
+    await ref.put(file);
+    imgUrl=await ref.getDownloadURL();
+  }
+  db.ref("posts").push({
+    uid:me.uid,text:text,image:imgUrl,time:Date.now()
+  });
+  document.getElementById("postText").value="";
+  document.getElementById("postImage").value="";
+}
+function loadFeed(){
+  db.ref("posts").on("value",s=>{
+    feedDiv.innerHTML="";
+    const posts=[];
+    s.forEach(p=>posts.push({id:p.key,...p.val()}));
+    posts.sort((a,b)=>b.time-a.time);
+    posts.forEach(p=>{
+      const d=document.createElement("div");
+      d.className="card post";
+      let reactionsHtml='<div class="reactions">👍😂😍❤️😮😢😡</div>';
+      let commentsHtml='<div class="comment-box"><textarea placeholder="Comment..."></textarea><button onclick="addComment(\''+p.id+'\',this)">Comment</button></div>';
+      db.ref("users/"+p.uid).get().then(u=>{
+        d.innerHTML='<b>'+u.val().name+'</b><p>'+p.text+'</p>'+(p.image?'<img src="'+p.image+'">':'')+reactionsHtml+commentsHtml;
+        feedDiv.appendChild(d);
+      });
+    });
+  });
+}
+function addComment(postId,btn){
+  const txt=btn.previousElementSibling.value;
+  if(!txt) return;
+  db.ref("comments/"+postId).push({uid:me.uid,text:txt});
+  btn.previousElementSibling.value="";
 }
 
-/* ===== EMOJI ===== */
-function addEmoji(e){ msg.value+=e; }
-msg.addEventListener("focus",()=>emojiPanel.style.display="flex");
-
-/* ===== REPLY ===== */
-function replyMessage(t){ replyTo=t; replyText.innerText=t; replyBox.style.display="flex"; }
-document.getElementById("cancelReplyBtn").onclick = ()=>{ replyTo=null; replyBox.style.display="none"; }
-
-/* ===== INBOX ===== */
-function loadInboxUsers(){
- db.ref("profiles").on("value",snap=>{
-   inboxUsers.innerHTML="";
-   snap.forEach(u=>{
-     if(u.key===currentUser.uid) return;
-     const div=document.createElement("div");
-     div.className="room";
-     div.textContent=u.val().name||"User";
-     div.onclick=()=>openInbox(u.key);
-     inboxUsers.appendChild(div);
-   });
- });
-}
-function openInbox(otherUserId){
- const inboxId=[currentUser.uid,otherUserId].sort().join("_");
- currentRoom="inbox_"+inboxId;
- chatTitle.innerText="Inbox Chat";
- messages.innerHTML="";
- if(messageListener) messageListener.off();
- messageListener = db.ref("inbox/"+inboxId).on("child_added",snap=>{
-   const m=snap.val();
-   const div=document.createElement("div");
-   div.className="msg";
-   div.innerHTML=`<strong>${m.from===currentUser.uid?"You":"User"}</strong><br>${m.text||""}${m.file?`<br><a href="${m.file}" target="_blank">📎 File</a>`:""}${m.audio?`<audio controls src="${m.audio}"></audio>`:""}`;
-   messages.appendChild(div); messages.scrollTop=messages.scrollHeight;
- });
- window.send = async()=>{
-   if(!msg.value && !file.files[0]) return;
-   let fileURL="";
-   if(file.files[0]){
-     const f=file.files[0];
-     const storageRef = storage.ref("inbox/"+Date.now()+"_"+f.name);
-     await storageRef.put(f);
-     fileURL = await storageRef.getDownloadURL();
-   }
-   db.ref("inbox/"+inboxId).push({text:msg.value,file:fileURL,from:currentUser.uid,to:otherUserId,time:Date.now()});
-   msg.value=""; file.value="";
- }
+// ===== NOTIFICATIONS =====
+const notifCount=document.getElementById("notifCount");
+function loadNotifications(){
+  // Simple: count friend requests + comments
+  db.ref("requests/"+me.uid).on("value",s=>{
+    notifCount.innerText=s.numChildren();
+  });
 }
 
-/* ===== VOICE ===== */
-let recorder,audioChunks=[];
-recordBtn.onmousedown = async()=>{
- const stream = await navigator.mediaDevices.getUserMedia({audio:true});
- recorder = new MediaRecorder(stream); recorder.start(); audioChunks=[];
- recorder.ondataavailable = e=>audioChunks.push(e.data);
-};
-recordBtn.onmouseup = async()=>{
- recorder.stop();
- recorder.onstop = async()=>{
-   const blob = new Blob(audioChunks,{type:"audio/webm"});
-   const r = storage.ref("voices/"+Date.now()+".webm");
-   await r.put(blob);
-   const url = await r.getDownloadURL();
-   db.ref("chats/"+currentRoom).push({audio:url,email:currentUser.email,from:currentUser.uid,time:Date.now()});
- };
-};
+// ===== INBOX =====
+const chatList=document.getElementById("chatList");
+const chatWindow=document.getElementById("chatWindow");
+const chatWithName=document.getElementById("chatWithName");
+const chatMessages=document.getElementById("chatMessages");
+const chatMsg=document.getElementById("chatMsg");
+let chatWith=null;
+function loadInbox(){
+  db.ref("friends/"+me.uid).on("value",s=>{
+    chatList.innerHTML="";
+    s.forEach(f=>{
+      db.ref("users/"+f.key).get().then(u=>{
+        const d=document.createElement("div");
+        d.className="user";
+        d.innerText=u.val().name;
+        d.onclick=()=>openChat(f.key,u.val().name);
+        chatList.appendChild(d);
+      });
+    });
+  });
+}
+function openChat(uid,name){
+  chatWindow.style.display="block";
+  chatWith=uid;
+  chatWithName.innerText=name;
+  chatMessages.innerHTML="";
+  db.ref("chats/"+[me.uid,uid].sort().join("_")).on("child_added",s=>{
+    const d=document.createElement("div");
+    d.className="msg "+(s.val().from===me.uid?"me":"");
+    d.innerText=s.val().text;
+    chatMessages.appendChild(d);
+    chatMessages.scrollTop=chatMessages.scrollHeight;
+  });
+}
+function sendChat(){
+  if(!chatMsg.value || !chatWith) return;
+  db.ref("chats/"+[me.uid,chatWith].sort().join("_")).push({text:chatMsg.value,from:me.uid,time:Date.now()});
+  chatMsg.value="";
+}
+
+// ===== SETTINGS =====
+function changePassword(){
+  const np=document.getElementById("newPass").value;
+  if(!np) return;
+  me.updatePassword(np).then(()=>alert("Password changed!")).catch(e=>alert(e.message));
+}
 </script>
 
 </body>
